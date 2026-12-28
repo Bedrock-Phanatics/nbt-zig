@@ -24,7 +24,7 @@ pub fn build(b: *std.Build) void {
     });
     const tests = b.addTest(.{ .root_module = test_module });
     const run_tests = b.addRunArtifact(tests);
-    const test_step = b.step("test", "Run tests and compile the benchmark");
+    const test_step = b.step("test", "Run unit and integration tests");
     test_step.dependOn(&run_tests.step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = nbt })).step);
 
@@ -49,7 +49,6 @@ pub fn build(b: *std.Build) void {
             .imports = bench_imports,
         }),
     });
-    test_step.dependOn(&bench.step);
 
     const fuzz_options = b.addOptions();
     fuzz_options.addOption(usize, "iterations", b.option(
@@ -82,7 +81,6 @@ pub fn build(b: *std.Build) void {
             .imports = bench_imports,
         }),
     });
-    test_step.dependOn(&compare.step);
     const run_compare = b.addRunArtifact(compare);
     run_compare.addPassthruArgs();
     b.step("compare", "Run the Zig half of the PHP comparison").dependOn(&run_compare.step);
@@ -90,5 +88,6 @@ pub fn build(b: *std.Build) void {
     const run_bench = b.addRunArtifact(bench);
     run_bench.addPassthruArgs();
     const bench_step = b.step("bench", "Run reproducible ReleaseFast benchmarks");
+    bench_step.dependOn(&compare.step);
     bench_step.dependOn(&run_bench.step);
 }
